@@ -1,0 +1,28 @@
+﻿# Build output
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.sln
+*.slnx
+
+# Logs
+logs/
+*.log
+
+# Uploaded documents
+App_Data/
+uploads/
+
+# Environment variables
+.env
+.env.*
+
+# Local configuration
+appsettings.Local.json
+
+# Test output
+TestResults/
