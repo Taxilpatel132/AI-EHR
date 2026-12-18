@@ -1,0 +1,1 @@
+Removed all files from Server\Infrastructure\Messaging directory. The folder is now empty - previously contained consumer_worker.py, producer.py, transcript_schema.py, and __pycache__.
