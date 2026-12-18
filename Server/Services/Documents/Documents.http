@@ -1,0 +1,13 @@
+@DocumentsHost = https://localhost:5082
+
+### Check Documents service
+
+GET {{DocumentsHost}}/api/documents/health
+Accept: application/json
+
+###
+
+### Get OpenAPI specification
+
+GET {{DocumentsHost}}/openapi/v1.json
+Accept: application/json
