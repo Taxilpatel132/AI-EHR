@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Authentication.DTOs;
 using Authentication.Models;
 using Authentication.Repositories;
@@ -33,18 +32,6 @@ public sealed class AuthService(
         Role = "User",
         CreatedAt = DateTime.UtcNow
     };
-    private readonly string _dummyPasswordHash = passwordHasher.HashPassword(
-        new User
-        {
-            Id = Guid.Empty,
-            FirstName = "Invalid",
-            LastName = "Login",
-            Email = "invalid@example.test",
-            Role = "User",
-            CreatedAt = DateTime.UtcNow
-        },
-        Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
-
     public async Task<AuthTokenResponse?> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
         var email = NormalizeEmail(request.Email);
@@ -86,7 +73,7 @@ public sealed class AuthService(
         var email = NormalizeEmail(request.Email);
         var user = await users.GetByEmailAsync(email, cancellationToken);
         // Verify a dummy hash for missing or passwordless users to keep failed-login work similar.
-        var storedHash = user?.PasswordHash ?? _dummyPasswordHash;
+        var storedHash = user?.PasswordHash ?? Argon2PasswordHasher.DummyHash;
         var verification = passwordHasher.VerifyHashedPassword(user ?? _dummyUser, storedHash, request.Password);
         if (user is null || !user.IsActive || verification == PasswordVerificationResult.Failed)
         {
@@ -185,7 +172,7 @@ public sealed class AuthService(
 
         await refreshTokens.RevokeFamilyAsync(userId, stored.TokenFamilyId, DateTime.UtcNow, cancellationToken);
     }
-
+    // Revoke a user's refresh token family.
     public async Task<UserResponse?> GetUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await users.GetActiveByIdAsync(userId, cancellationToken);

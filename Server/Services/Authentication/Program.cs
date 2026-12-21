@@ -26,7 +26,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<AuthenticationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddSingleton(tokenOptions);
-builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IPasswordHasher<User>, Argon2PasswordHasher>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IExternalLoginRepository, ExternalLoginRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
