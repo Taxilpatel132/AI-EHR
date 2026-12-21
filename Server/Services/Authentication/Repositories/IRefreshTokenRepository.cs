@@ -4,7 +4,6 @@ namespace Authentication.Repositories;
 
 public interface IRefreshTokenRepository
 {
-    Task<RefreshToken?> GetByHashWithUserAsync(string tokenHash, CancellationToken cancellationToken);
     Task<RefreshToken?> GetByUserAndHashAsync(Guid userId, string tokenHash, CancellationToken cancellationToken);
     Task<RefreshTokenRotationResult> RotateAsync(
         string tokenHash,

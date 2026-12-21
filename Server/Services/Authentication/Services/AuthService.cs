@@ -23,15 +23,16 @@ public sealed class AuthService(
     IPasswordHasher<User> passwordHasher,
     ITokenService tokens) : IAuthService
 {
-    private readonly User _dummyUser = new()
+    private static readonly User DummyUser = new()
     {
         Id = Guid.Empty,
         FirstName = "Invalid",
         LastName = "Login",
         Email = "invalid@example.test",
         Role = "User",
-        CreatedAt = DateTime.UtcNow
+        CreatedAt = DateTime.UnixEpoch
     };
+
     public async Task<AuthTokenResponse?> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
         var email = NormalizeEmail(request.Email);
@@ -74,7 +75,7 @@ public sealed class AuthService(
         var user = await users.GetByEmailAsync(email, cancellationToken);
         // Verify a dummy hash for missing or passwordless users to keep failed-login work similar.
         var storedHash = user?.PasswordHash ?? Argon2PasswordHasher.DummyHash;
-        var verification = passwordHasher.VerifyHashedPassword(user ?? _dummyUser, storedHash, request.Password);
+        var verification = passwordHasher.VerifyHashedPassword(user ?? DummyUser, storedHash, request.Password);
         if (user is null || !user.IsActive || verification == PasswordVerificationResult.Failed)
         {
             return null;
@@ -94,14 +95,8 @@ public sealed class AuthService(
     public async Task<AuthTokenResponse?> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
     {
         var hash = tokens.HashRefreshToken(refreshToken);
-        // This read supplies the token family; the repository reloads it inside its rotation transaction.
-        var stored = await refreshTokens.GetByHashWithUserAsync(hash, cancellationToken);
-        if (stored is null)
-        {
-            return null;
-        }
-
-        var replacement = tokens.GenerateRefreshToken(stored.UserId, stored.TokenFamilyId);
+        // UserId and TokenFamilyId are populated from the stored token inside RotateAsync.
+        var replacement = tokens.GenerateRefreshToken(Guid.Empty, Guid.Empty);
         var rotation = await refreshTokens.RotateAsync(
             hash,
             replacement.Entity,
@@ -142,7 +137,7 @@ public sealed class AuthService(
                 UserId = user.Id,
                 Provider = "Google",
                 ProviderUserId = identity.Subject,
-                ProviderEmail = identity.Email,
+                ProviderEmail = email,
                 CreatedAt = DateTime.UtcNow
             });
         }
@@ -158,6 +153,7 @@ public sealed class AuthService(
         return tokens.CreateResponse(user, refreshToken.Value);
     }
 
+    // Revoke a user's refresh token family.
     public async Task LogoutAsync(Guid userId, string refreshToken, CancellationToken cancellationToken)
     {
         var hash = tokens.HashRefreshToken(refreshToken);
@@ -172,7 +168,7 @@ public sealed class AuthService(
 
         await refreshTokens.RevokeFamilyAsync(userId, stored.TokenFamilyId, DateTime.UtcNow, cancellationToken);
     }
-    // Revoke a user's refresh token family.
+
     public async Task<UserResponse?> GetUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await users.GetActiveByIdAsync(userId, cancellationToken);

@@ -1,4 +1,3 @@
-using System.Text;
 using Authentication.Models;
 using Authentication.Repositories;
 using Authentication.Services;
@@ -17,7 +16,7 @@ if (File.Exists(envPath))
 var builder = WebApplication.CreateBuilder(args);
 var tokenOptions = AuthTokenOptions.FromConfiguration(builder.Configuration);
 
-var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL");
+var connectionString = builder.Configuration["DATABASE_URL"];
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException("DATABASE_URL must be set in the environment or .env file.");
@@ -56,17 +55,9 @@ builder.Services
         };
     });
 
-if (int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var port))
+if (int.TryParse(builder.Configuration["PORT"], out var port))
 {
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
-}
-else
-{
-    var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
-    if (!string.IsNullOrWhiteSpace(urls))
-    {
-        builder.WebHost.UseUrls(urls);
-    }
 }
 
 builder.Services.AddControllers();

@@ -6,12 +6,6 @@ namespace Authentication.Repositories;
 
 public sealed class RefreshTokenRepository(AuthenticationDbContext db) : IRefreshTokenRepository
 {
-    public Task<RefreshToken?> GetByHashWithUserAsync(string tokenHash, CancellationToken cancellationToken) =>
-        db.RefreshTokens
-            .AsNoTracking()
-            .Include(token => token.User)
-            .SingleOrDefaultAsync(token => token.TokenHash == tokenHash, cancellationToken);
-
     public Task<RefreshToken?> GetByUserAndHashAsync(
         Guid userId,
         string tokenHash,
@@ -39,15 +33,7 @@ public sealed class RefreshTokenRepository(AuthenticationDbContext db) : IRefres
         // Reuse of an expired or revoked token invalidates every still-active token in its family.
         if (current.RevokedAt is not null || current.ExpiresAt <= now || !current.User.IsActive)
         {
-            var family = await db.RefreshTokens
-                .Where(token => token.TokenFamilyId == current.TokenFamilyId && token.RevokedAt == null)
-                .ToListAsync(cancellationToken);
-            foreach (var token in family)
-            {
-                token.RevokedAt = now;
-            }
-
-            await db.SaveChangesAsync(cancellationToken);
+            await RevokeFamilyAsync(current.UserId, current.TokenFamilyId, now, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return new RefreshTokenRotationResult(false, null);
         }

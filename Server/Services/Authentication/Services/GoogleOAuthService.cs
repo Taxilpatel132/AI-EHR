@@ -1,5 +1,5 @@
-using System.Text.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Google.Apis.Auth;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -110,15 +110,7 @@ public sealed class GoogleOAuthService(IConfiguration configuration, IHttpClient
 
             return new GoogleIdentity(payload.Subject, payload.Email, payload.GivenName, payload.FamilyName);
         }
-        catch (GoogleOAuthException)
-        {
-            throw;
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException)
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException or InvalidJwtException)
         {
             throw new GoogleOAuthException("Google sign-in could not be completed.");
         }
