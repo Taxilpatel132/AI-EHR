@@ -1,0 +1,50 @@
+@baseUrl = http://localhost:5000
+@accessToken = replace_with_access_token_from_login
+@refreshToken = replace_with_refresh_token_from_login
+
+### Register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Taylor",
+  "lastName": "Morgan",
+  "email": "taylor.morgan@example.test",
+  "password": "ReplaceThisWithAStrongPassword!"
+}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "taylor.morgan@example.test",
+  "password": "ReplaceThisWithAStrongPassword!"
+}
+
+### Start Google login in a browser
+GET {{baseUrl}}/api/auth/google/login
+
+### Google callback (normally reached by Google's redirect)
+GET {{baseUrl}}/api/auth/google/callback?code={{googleCode}}&state={{googleState}}
+
+### Rotate refresh token
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Logout current refresh-token family
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Get current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{accessToken}}
