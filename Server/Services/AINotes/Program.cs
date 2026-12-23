@@ -20,33 +20,12 @@ builder.Services.AddDbContext<AINotesDbContext>(options =>
 var app = builder.Build();
 
 // Enable Swagger in development
-
+if(app.Environment.IsDevelopment())
+{
     app.UseSwagger();
     app.UseSwaggerUI();
-
-app.UseHttpsRedirection();
-
-// Temporary database connection test
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider
-        .GetRequiredService<AINotesDbContext>();
-
-    try
-    {
-        var canConnect = await dbContext.Database.CanConnectAsync();
-
-        Console.WriteLine(
-            canConnect
-                ? "SQL Server connection successful!"
-                : "Could not connect to SQL Server."
-        );
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Database connection error: {ex.Message}");
-    }
 }
+app.UseHttpsRedirection();
 
 app.MapControllers();
 
