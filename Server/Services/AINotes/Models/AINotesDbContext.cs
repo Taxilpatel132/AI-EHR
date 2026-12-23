@@ -22,14 +22,25 @@ public class AINotesDbContext : DbContext
 
     public DbSet<PendingChartEntry> PendingChartEntries { get; set; }
 
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        // NoteTemplates
+
+    
         modelBuilder.Entity<NoteTemplate>(entity =>
         {
-            entity.ToTable("NoteTemplates");
+            entity.ToTable("NoteTemplates", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_NoteTemplates_TemplateSchema_JSON",
+                    "ISJSON([TemplateSchema]) = 1");
+
+                table.HasCheckConstraint(
+                    "CK_NoteTemplates_TemplateMapping_JSON",
+                    "ISJSON([TemplateMapping]) = 1");
+            });
 
             entity.HasKey(e => e.TemplateId);
 
@@ -46,19 +57,27 @@ public class AINotesDbContext : DbContext
             entity.Property(e => e.TemplateDescription)
                 .HasMaxLength(500);
 
-            entity.HasCheckConstraint(
-                "CK_NoteTemplates_TemplateSchema_JSON",
-                "ISJSON([TemplateSchema]) = 1");
+            entity.Property(e => e.TemplateSchema)
+                .IsRequired();
 
-            entity.HasCheckConstraint(
-                "CK_NoteTemplates_TemplateMapping_JSON",
-                "ISJSON([TemplateMapping]) = 1");
+            entity.Property(e => e.TemplateMapping)
+                .IsRequired();
         });
 
-        // ClinicalNotes
+
+ 
         modelBuilder.Entity<ClinicalNote>(entity =>
         {
-            entity.ToTable("ClinicalNotes");
+            entity.ToTable("ClinicalNotes", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_ClinicalNotes_NoteContent_JSON",
+                    "[NoteContent] IS NULL OR ISJSON([NoteContent]) = 1");
+
+                table.HasCheckConstraint(
+                    "CK_ClinicalNotes_NoteStatus",
+                    "[NoteStatus] IN ('Draft', 'InReview', 'Signed')");
+            });
 
             entity.HasKey(e => e.NoteId);
 
@@ -86,24 +105,22 @@ public class AINotesDbContext : DbContext
             entity.Property(e => e.RowVersion)
                 .IsRowVersion();
 
-            entity.HasCheckConstraint(
-                "CK_ClinicalNotes_NoteContent_JSON",
-                "[NoteContent] IS NULL OR ISJSON([NoteContent]) = 1");
-
-            entity.HasCheckConstraint(
-                "CK_ClinicalNotes_NoteStatus",
-                "[NoteStatus] IN ('Draft', 'InReview', 'Signed')");
-
             entity.HasOne(e => e.Template)
                 .WithMany()
                 .HasForeignKey(e => e.TemplateId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // NoteVersions
+
+
         modelBuilder.Entity<NoteVersion>(entity =>
         {
-            entity.ToTable("NoteVersions");
+            entity.ToTable("NoteVersions", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_NoteVersions_NoteContent_JSON",
+                    "ISJSON([NoteContent]) = 1");
+            });
 
             entity.HasKey(e => e.VersionId);
 
@@ -117,25 +134,40 @@ public class AINotesDbContext : DbContext
                 .HasMaxLength(100)
                 .IsRequired();
 
-            entity.HasCheckConstraint(
-                "CK_NoteVersions_NoteContent_JSON",
-                "ISJSON([NoteContent]) = 1");
+            entity.Property(e => e.NoteContent)
+                .IsRequired();
 
             entity.HasOne(e => e.ClinicalNote)
                 .WithMany(e => e.Versions)
                 .HasForeignKey(e => e.NoteId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Only one signed version per note
             entity.HasIndex(e => e.NoteId)
                 .HasFilter("[IsSignedVersion] = 1")
                 .IsUnique()
                 .HasDatabaseName("UX_NoteVersions_OneSignedVersion");
         });
 
-        // SourceReferences
+
         modelBuilder.Entity<SourceReference>(entity =>
         {
-            entity.ToTable("SourceReferences");
+            entity.ToTable("SourceReferences", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_SourceReferences_SourceType",
+                    "[SourceType] IN ('Transcript', 'Chart')");
+
+                table.HasCheckConstraint(
+                    "CK_SourceReferences_Confidence",
+                    "[Confidence] IS NULL OR [Confidence] BETWEEN 0 AND 1");
+
+                table.HasCheckConstraint(
+                    "CK_SourceReferences_Timestamps",
+                    "([StartMs] IS NULL OR [StartMs] >= 0) AND " +
+                    "([EndMs] IS NULL OR [EndMs] >= 0) AND " +
+                    "([StartMs] IS NULL OR [EndMs] IS NULL OR [EndMs] >= [StartMs])");
+            });
 
             entity.HasKey(e => e.SourceReferenceId);
 
@@ -163,20 +195,34 @@ public class AINotesDbContext : DbContext
             entity.Property(e => e.Confidence)
                 .HasPrecision(4, 3);
 
-            entity.HasCheckConstraint(
-                "CK_SourceReferences_SourceType",
-                "[SourceType] IN ('Transcript', 'Chart')");
-
             entity.HasOne(e => e.NoteVersion)
                 .WithMany(e => e.SourceReferences)
                 .HasForeignKey(e => e.VersionId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // PendingChartEntries
+
+
         modelBuilder.Entity<PendingChartEntry>(entity =>
         {
-            entity.ToTable("PendingChartEntries");
+            entity.ToTable("PendingChartEntries", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_PendingChartEntries_EntryData_JSON",
+                    "ISJSON([EntryData]) = 1");
+
+                table.HasCheckConstraint(
+                    "CK_PendingChartEntries_EditedData_JSON",
+                    "[EditedData] IS NULL OR ISJSON([EditedData]) = 1");
+
+                table.HasCheckConstraint(
+                    "CK_PendingChartEntries_ReviewStatus",
+                    "[ReviewStatus] IN ('Pending', 'Accepted', 'Rejected')");
+
+                table.HasCheckConstraint(
+                    "CK_PendingChartEntries_Confidence",
+                    "[Confidence] IS NULL OR [Confidence] BETWEEN 0 AND 1");
+            });
 
             entity.HasKey(e => e.EntryId);
 
@@ -212,10 +258,6 @@ public class AINotesDbContext : DbContext
 
             entity.Property(e => e.RowVersion)
                 .IsRowVersion();
-
-            entity.HasCheckConstraint(
-                "CK_PendingChartEntries_ReviewStatus",
-                "[ReviewStatus] IN ('Pending', 'Accepted', 'Rejected')");
 
             entity.HasOne(e => e.ClinicalNote)
                 .WithMany(e => e.PendingChartEntries)
