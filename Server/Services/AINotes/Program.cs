@@ -26,7 +26,26 @@ if(app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 app.UseHttpsRedirection();
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<AINotesDbContext>();
 
+    try
+    {
+        var canConnect = await dbContext.Database.CanConnectAsync();
+
+        Console.WriteLine(
+            canConnect
+                ? "SQL Server connection successful!"
+                : "Could not connect to SQL Server."
+        );
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Database connection error: {ex.Message}");
+    }
+}
 app.MapControllers();
 
 app.Run();
