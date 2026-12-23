@@ -2,6 +2,9 @@
 using AINotes.Models;
 using Microsoft.EntityFrameworkCore;
 
+using AINotes.Interfaces;
+using AINotes.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -10,6 +13,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<IClinicalNoteRepository, ClinicalNoteRepository>();
 // Database configuration
 builder.Services.AddDbContext<AINotesDbContext>(options =>
     options.UseSqlServer(
