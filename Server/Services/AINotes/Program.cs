@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 using AINotes.Interfaces;
 using AINotes.Repositories;
+using AINotes.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<INoteGenerationService, NoteGenerationService>();
 builder.Services.AddScoped<IClinicalNoteRepository, ClinicalNoteRepository>();
 // Database configuration
 builder.Services.AddDbContext<AINotesDbContext>(options =>
