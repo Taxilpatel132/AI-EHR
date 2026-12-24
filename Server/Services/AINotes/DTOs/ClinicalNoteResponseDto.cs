@@ -26,4 +26,9 @@ public class ClinicalNoteResponseDto
     public DateTime? SignedAt { get; set; }
 
     public string? SignedBy { get; set; }
+
+    public List<SourceReferenceResponseDto> SourceReferences { get; set; }
+        = new();
+    public List<PendingChartEntryResponseDto> PendingChartEntries { get; set; }
+    = new();
 }
