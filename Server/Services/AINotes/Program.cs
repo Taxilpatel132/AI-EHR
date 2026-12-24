@@ -15,8 +15,18 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<INoteGenerationService, NoteGenerationService>();
+//Register repository
 builder.Services.AddScoped<IClinicalNoteRepository, ClinicalNoteRepository>();
+builder.Services.AddScoped<INoteTemplateRepository, NoteTemplateRepository>();
+builder.Services.AddScoped<INoteVersionRepository, NoteVersionRepository>();
+builder.Services.AddScoped< ISourceReferenceRepository,SourceReferenceRepository>();
+builder.Services.AddScoped<IPendingChartEntryRepository,PendingChartEntryRepository>();
+
+builder.Services.AddScoped<INoteGenerationService, NoteGenerationService>();
+
+
+
+
 // Database configuration
 builder.Services.AddDbContext<AINotesDbContext>(options =>
     options.UseSqlServer(
