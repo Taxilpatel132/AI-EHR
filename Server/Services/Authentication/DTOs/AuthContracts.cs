@@ -31,14 +31,14 @@ public sealed record LoginRequest
 /// <summary>Refresh token to exchange for a new access and refresh token pair.</summary>
 public sealed record RefreshRequest
 {
-    [Required]
+    [Required, MaxLength(512)]
     public required string RefreshToken { get; init; }
 }
 
 /// <summary>Refresh token to revoke when logging out.</summary>
 public sealed record LogoutRequest
 {
-    [Required]
+    [Required, MaxLength(512)]
     public required string RefreshToken { get; init; }
 }
 
