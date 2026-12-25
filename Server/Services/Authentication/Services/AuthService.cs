@@ -1,7 +1,9 @@
 using Authentication.DTOs;
 using Authentication.Models;
 using Authentication.Repositories;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Authentication.Services;
 
@@ -19,7 +21,7 @@ public sealed class AuthService(
     IUserRepository users,
     IExternalLoginRepository externalLogins,
     IRefreshTokenRepository refreshTokens,
-    IUnitOfWork unitOfWork,
+    AuthenticationDbContext db,
     IPasswordHasher<User> passwordHasher,
     ITokenService tokens) : IAuthService
 {
@@ -52,16 +54,16 @@ public sealed class AuthService(
             CreatedAt = DateTime.UtcNow
         };
         user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
-        var refreshToken = tokens.GenerateRefreshToken(user.Id);
         users.Add(user);
-        refreshTokens.Add(refreshToken.Entity);
+        var refreshToken = IssueRefreshToken(user.Id);
 
         // The unique email index also handles two registrations racing past the lookup above.
         try
         {
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
         }
-        catch (RepositoryConflictException)
+        catch (DbUpdateException exception)
+            when (exception.InnerException is SqlException { Number: 2601 or 2627 })
         {
             return null;
         }
@@ -86,9 +88,8 @@ public sealed class AuthService(
             user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
         }
 
-        var refreshToken = tokens.GenerateRefreshToken(user.Id);
-        refreshTokens.Add(refreshToken.Entity);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var refreshToken = IssueRefreshToken(user.Id);
+        await db.SaveChangesAsync(cancellationToken);
         return tokens.CreateResponse(user, refreshToken.Value);
     }
 
@@ -130,6 +131,12 @@ public sealed class AuthService(
                 };
                 users.Add(user);
             }
+            else
+            {
+                // Do not silently link Google to an existing password account.
+                // Account linking should require a separate, authenticated verification flow.
+                return null;
+            }
 
             externalLogins.Add(new ExternalLogin
             {
@@ -147,9 +154,8 @@ public sealed class AuthService(
             return null;
         }
 
-        var refreshToken = tokens.GenerateRefreshToken(user.Id);
-        refreshTokens.Add(refreshToken.Entity);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var refreshToken = IssueRefreshToken(user.Id);
+        await db.SaveChangesAsync(cancellationToken);
         return tokens.CreateResponse(user, refreshToken.Value);
     }
 
@@ -173,6 +179,13 @@ public sealed class AuthService(
     {
         var user = await users.GetActiveByIdAsync(userId, cancellationToken);
         return user is null ? null : TokenService.ToResponse(user);
+    }
+
+    private GeneratedRefreshToken IssueRefreshToken(Guid userId)
+    {
+        var refreshToken = tokens.GenerateRefreshToken(userId);
+        refreshTokens.Add(refreshToken.Entity);
+        return refreshToken;
     }
 
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();

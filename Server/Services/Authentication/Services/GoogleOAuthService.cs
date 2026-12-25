@@ -34,7 +34,8 @@ public sealed class GoogleOAuthService(IConfiguration configuration, IHttpClient
         context.Response.Cookies.Append(StateCookieName, state, new CookieOptions
         {
             HttpOnly = true,
-            Secure = context.Request.IsHttps,
+            Secure = context.Request.IsHttps ||
+                context.Request.Headers["X-Forwarded-Proto"].ToString().Equals("https", StringComparison.OrdinalIgnoreCase),
             SameSite = SameSiteMode.Lax,
             MaxAge = TimeSpan.FromMinutes(5),
             Path = "/api/auth/google/callback"
@@ -61,8 +62,8 @@ public sealed class GoogleOAuthService(IConfiguration configuration, IHttpClient
         // Fixed-time comparison prevents leaking whether a guessed state matches.
         if (string.IsNullOrWhiteSpace(expectedState) || string.IsNullOrWhiteSpace(state) ||
             !CryptographicOperations.FixedTimeEquals(
-                System.Text.Encoding.UTF8.GetBytes(expectedState),
-                System.Text.Encoding.UTF8.GetBytes(state)))
+                SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(expectedState)),
+                SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(state))))
         {
             throw new GoogleOAuthException("The Google sign-in state is invalid or expired.");
         }

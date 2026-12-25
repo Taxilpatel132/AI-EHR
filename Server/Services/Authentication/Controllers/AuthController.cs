@@ -3,6 +3,7 @@ using Authentication.DTOs;
 using Authentication.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Authentication.Controllers;
 
@@ -11,6 +12,7 @@ namespace Authentication.Controllers;
 public sealed class AuthController(IAuthService authService, IGoogleOAuthService googleOAuth) : ControllerBase
 {
     [HttpPost("register")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType<AuthTokenResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
@@ -22,6 +24,7 @@ public sealed class AuthController(IAuthService authService, IGoogleOAuthService
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType<AuthTokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
@@ -33,6 +36,7 @@ public sealed class AuthController(IAuthService authService, IGoogleOAuthService
     }
 
     [HttpGet("google/login")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public IActionResult GoogleLogin()
@@ -48,6 +52,7 @@ public sealed class AuthController(IAuthService authService, IGoogleOAuthService
     }
 
     [HttpGet("google/callback")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType<AuthTokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GoogleCallback(
@@ -66,7 +71,7 @@ public sealed class AuthController(IAuthService authService, IGoogleOAuthService
             var identity = await googleOAuth.CompleteAsync(HttpContext, code, state, cancellationToken);
             var response = await authService.SignInWithGoogleAsync(identity, cancellationToken);
             return response is null
-                ? Unauthorized(new ProblemDetails { Title = "This account is inactive.", Status = StatusCodes.Status401Unauthorized })
+                ? Conflict(new ProblemDetails { Title = "Google sign-in is not linked to this account.", Status = StatusCodes.Status409Conflict })
                 : Ok(response);
         }
         catch (GoogleOAuthException exception)
@@ -76,6 +81,7 @@ public sealed class AuthController(IAuthService authService, IGoogleOAuthService
     }
 
     [HttpPost("refresh")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType<AuthTokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Refresh(RefreshRequest request, CancellationToken cancellationToken)
@@ -88,6 +94,7 @@ public sealed class AuthController(IAuthService authService, IGoogleOAuthService
 
     [Authorize]
     [HttpPost("logout")]
+    [EnableRateLimiting("auth")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout(LogoutRequest request, CancellationToken cancellationToken)
     {
