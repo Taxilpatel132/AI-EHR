@@ -1,0 +1,10 @@
+namespace AudioTranscription.Services;
+
+public interface IScribeService
+{
+    Task UploadAudioAsync(Guid encounterId, CancellationToken cancellationToken);
+    Task FinishEncounterAsync(Guid encounterId, CancellationToken cancellationToken);
+    Task GetAudioAsync(Guid encounterId, CancellationToken cancellationToken);
+    Task DeleteAudioAsync(Guid encounterId, CancellationToken cancellationToken);
+    Task GetTranscriptAsync(Guid encounterId, CancellationToken cancellationToken);
+}
