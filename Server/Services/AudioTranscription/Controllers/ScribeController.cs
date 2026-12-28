@@ -1,3 +1,4 @@
+using AudioTranscription.Models;
 using AudioTranscription.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,14 +8,24 @@ namespace AudioTranscription.Controllers;
 [Route("api/scribe/encounters/{encounterId:guid}")]
 public sealed class ScribeController(IScribeService scribeService) : ControllerBase
 {
+    [HttpGet("audio/upload-signature")]
+    [ProducesResponseType(typeof(UploadSignatureResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUploadSignature(
+        [FromRoute] Guid encounterId)
+    {
+        var response = await scribeService.GetUploadSignatureAsync(encounterId);
+        return Ok(response);
+    }
+
     [HttpPost("audio")]
-    [ProducesResponseType(StatusCodes.Status501NotImplemented)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<IActionResult> UploadAudio(
         [FromRoute] Guid encounterId,
+        [FromBody] AudioUploadRequest request,
         CancellationToken cancellationToken)
     {
-        await scribeService.UploadAudioAsync(encounterId, cancellationToken);
-        return StatusCode(StatusCodes.Status501NotImplemented);
+        await scribeService.UploadAudioAsync(encounterId, request, cancellationToken);
+        return StatusCode(StatusCodes.Status201Created);
     }
 
     [HttpPost("finish")]

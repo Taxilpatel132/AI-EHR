@@ -1,11 +1,15 @@
+using AudioTranscription.Models;
 using AudioTranscription.Repositories;
 
 namespace AudioTranscription.Services;
 
 public sealed class ScribeService(IAudioTranscriptionRepository repository) : IScribeService
 {
-    public Task UploadAudioAsync(Guid encounterId, CancellationToken cancellationToken) =>
-        repository.UploadAudioAsync(encounterId, cancellationToken);
+    public Task<UploadSignatureResponse> GetUploadSignatureAsync(Guid encounterId) =>
+        repository.GetUploadSignatureAsync(encounterId);
+
+    public Task UploadAudioAsync(Guid encounterId, AudioUploadRequest request, CancellationToken cancellationToken) =>
+        repository.UploadAudioAsync(encounterId, request, cancellationToken);
 
     public Task FinishEncounterAsync(Guid encounterId, CancellationToken cancellationToken) =>
         repository.FinishEncounterAsync(encounterId, cancellationToken);
