@@ -2,6 +2,9 @@ using AI.EHR.Documents.Application.Interfaces;
 using AI.EHR.Documents.Infrastructure.Persistence;
 using AI.EHR.Documents.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
+using AI.EHR.Documents.Infrastructure.Storage;
+using AI.EHR.Documents.Application.Services;
+using AI.EHR.Documents.Application.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +35,24 @@ builder.Services.AddDbContext<DocumentsDbContext>(
 builder.Services.AddScoped<
     IDocumentRepository,
     DocumentRepository>();
+
+// Configure document storage options
+builder.Services.Configure<DocumentStorageOptions>(
+    builder.Configuration.GetSection(
+        DocumentStorageOptions.SectionName));
+
+// Register local document storage service
+builder.Services.AddScoped<
+    IDocumentFileStorage,
+    LocalDocumentFileStorage>();
+
+// Register document upload application service
+builder.Services.AddScoped<
+    IDocumentUploadService,
+    DocumentUploadService>();
+
+// Register document file validator
+builder.Services.AddScoped<DocumentFileValidator>();
 
 var app = builder.Build();
 
