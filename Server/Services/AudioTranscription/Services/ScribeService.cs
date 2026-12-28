@@ -5,24 +5,31 @@ namespace AudioTranscription.Services;
 
 public sealed class ScribeService(IAudioTranscriptionRepository repository, CloudinaryService cloudinaryService) : IScribeService
 {
-    private readonly IAudioTranscriptionRepository _repository = repository;
-    private readonly CloudinaryService _cloudinaryService = cloudinaryService;
-
-    public Task<UploadSignatureResponse> GetUploadSignatureAsync(Guid encounterId) =>
-        Task.FromResult(_cloudinaryService.GetUploadSignature(encounterId));
+    public UploadSignatureResponse GetUploadSignature(Guid encounterId) =>
+        cloudinaryService.GetUploadSignature(encounterId);
 
     public Task UploadAudioAsync(Guid encounterId, AudioUploadRequest request, CancellationToken cancellationToken) =>
-        _repository.UploadAudioAsync(encounterId, request, cancellationToken);
+        repository.SaveAudioAsync(new AudioFile
+        {
+            EncounterId = encounterId,
+            StorageKey = request.StorageKey,
+            FileName = request.FileName,
+            Format = request.Format,
+            FileSizeBytes = request.FileSizeBytes,
+            DurationSeconds = request.DurationSeconds,
+            ConsentGiven = true,
+            ConsentAt = DateTime.UtcNow
+        }, cancellationToken);
 
     public Task FinishEncounterAsync(Guid encounterId, CancellationToken cancellationToken) =>
-        _repository.FinishEncounterAsync(encounterId, cancellationToken);
+        throw new NotImplementedException();
 
     public Task GetAudioAsync(Guid encounterId, CancellationToken cancellationToken) =>
-        _repository.GetAudioAsync(encounterId, cancellationToken);
+        throw new NotImplementedException();
 
     public Task DeleteAudioAsync(Guid encounterId, CancellationToken cancellationToken) =>
-        _repository.DeleteAudioAsync(encounterId, cancellationToken);
+        throw new NotImplementedException();
 
     public Task GetTranscriptAsync(Guid encounterId, CancellationToken cancellationToken) =>
-        _repository.GetTranscriptAsync(encounterId, cancellationToken);
+        throw new NotImplementedException();
 }

@@ -9,10 +9,15 @@ public sealed class CloudinaryService
 
     public CloudinaryService(IConfiguration configuration)
     {
-        var cloudinaryUrl = configuration["CLOUDINARY_URL"]
-            ?? throw new InvalidOperationException("CLOUDINARY_URL must be set.");
+        static string Required(IConfiguration config, string key) =>
+            !string.IsNullOrWhiteSpace(config[key])
+                ? config[key]!
+                : throw new InvalidOperationException($"{key} must be set in the environment or .env file.");
 
-        _cloudinary = new(cloudinaryUrl);
+        _cloudinary = new Cloudinary(new Account(
+            Required(configuration, "CLOUDINARY_CLOUD_NAME"),
+            Required(configuration, "CLOUDINARY_API_KEY"),
+            Required(configuration, "CLOUDINARY_API_SECRET")));
     }
 
     public UploadSignatureResponse GetUploadSignature(Guid encounterId)

@@ -10,11 +10,10 @@ public sealed class ScribeController(IScribeService scribeService) : ControllerB
 {
     [HttpGet("audio/upload-signature")]
     [ProducesResponseType(typeof(UploadSignatureResponse), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetUploadSignature(
+    public IActionResult GetUploadSignature(
         [FromRoute] Guid encounterId)
     {
-        var response = await scribeService.GetUploadSignatureAsync(encounterId);
-        return Ok(response);
+        return Ok(scribeService.GetUploadSignature(encounterId));
     }
 
     [HttpPost("audio")]
@@ -25,7 +24,7 @@ public sealed class ScribeController(IScribeService scribeService) : ControllerB
         CancellationToken cancellationToken)
     {
         await scribeService.UploadAudioAsync(encounterId, request, cancellationToken);
-        return StatusCode(StatusCodes.Status201Created);
+        return CreatedAtAction(nameof(GetAudio), new { encounterId }, null);
     }
 
     [HttpPost("finish")]
