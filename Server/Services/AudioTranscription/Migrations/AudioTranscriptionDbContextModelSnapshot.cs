@@ -75,20 +75,6 @@ namespace AudioTranscription.Migrations
 
                             t.HasCheckConstraint("CK_AudioFiles_FileSizeBytes", "[FileSizeBytes] >= 0");
                         });
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("7b80c3f2-0cc9-4e77-9bf5-5fbb7e15d6a1"),
-                            ConsentGiven = false,
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DurationSeconds = 1.00m,
-                            EncounterId = new Guid("11111111-1111-1111-1111-111111111111"),
-                            FileName = "sample-audio.wav",
-                            FileSizeBytes = 1024L,
-                            Format = "WAV",
-                            StorageKey = "seed/demo-only/sample-audio.wav"
-                        });
                 });
 #pragma warning restore 612, 618
         }

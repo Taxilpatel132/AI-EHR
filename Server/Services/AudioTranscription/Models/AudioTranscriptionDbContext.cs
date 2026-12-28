@@ -32,20 +32,6 @@ public sealed class AudioTranscriptionDbContext(DbContextOptions<AudioTranscript
             entity.Property(audioFile => audioFile.CreatedAt)
                 .HasColumnType("datetime2")
                 .HasDefaultValueSql("SYSUTCDATETIME()");
-
-            entity.HasData(new AudioFile
-            {
-                Id = Guid.Parse("7b80c3f2-0cc9-4e77-9bf5-5fbb7e15d6a1"),
-                EncounterId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                StorageKey = "seed/demo-only/sample-audio.wav",
-                FileName = "sample-audio.wav",
-                Format = "WAV",
-                FileSizeBytes = 1024,
-                DurationSeconds = 1.00m,
-                ConsentGiven = false,
-                ConsentAt = null,
-                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
-            });
         });
     }
 }

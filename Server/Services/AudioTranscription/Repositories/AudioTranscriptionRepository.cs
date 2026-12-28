@@ -1,35 +1,13 @@
 using AudioTranscription.Models;
-using CloudinaryDotNet;
+using Microsoft.EntityFrameworkCore;
 
 namespace AudioTranscription.Repositories;
 
 public sealed class AudioTranscriptionRepository(
-    AudioTranscriptionDbContext dbContext,
-    IConfiguration configuration) : IAudioTranscriptionRepository
+    AudioTranscriptionDbContext dbContext) : IAudioTranscriptionRepository
 {
-    private readonly Cloudinary _cloudinary = new(configuration["CLOUDINARY_URL"]
-        ?? throw new InvalidOperationException("CLOUDINARY_URL must be set."));
-
-    public Task<UploadSignatureResponse> GetUploadSignatureAsync(Guid encounterId)
-    {
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var folder = $"encounters/{encounterId}";
-
-        var parameters = new SortedDictionary<string, object>
-        {
-            { "timestamp", timestamp },
-            { "folder", folder }
-        };
-
-        var signature = _cloudinary.Api.SignParameters(parameters);
-
-        return Task.FromResult(new UploadSignatureResponse(
-            Signature: signature,
-            Timestamp: timestamp,
-            ApiKey: _cloudinary.Api.Account.ApiKey,
-            CloudName: _cloudinary.Api.Account.Cloud
-        ));
-    }
+    public Task<UploadSignatureResponse> GetUploadSignatureAsync(Guid encounterId) =>
+        throw new NotImplementedException();
 
     public async Task UploadAudioAsync(Guid encounterId, AudioUploadRequest request, CancellationToken cancellationToken)
     {

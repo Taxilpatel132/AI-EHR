@@ -20,7 +20,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<AudioTranscriptionDbContext>(options =>
     options.UseSqlServer(connectionString));
+
 builder.Services.AddScoped<IAudioTranscriptionRepository, AudioTranscriptionRepository>();
+builder.Services.AddScoped<CloudinaryService>();
 builder.Services.AddScoped<IScribeService, ScribeService>();
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<NotImplementedExceptionHandler>();
