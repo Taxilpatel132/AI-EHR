@@ -3,6 +3,7 @@ using AudioTranscription.Repositories;
 using AudioTranscription.Services;
 using AudioTranscription.Middleware;
 using Microsoft.EntityFrameworkCore;
+using RabbitMQ.Client;
 
 var envPath = Path.Combine(Directory.GetCurrentDirectory(), ".env");
 if (File.Exists(envPath))
@@ -23,6 +24,16 @@ builder.Services.AddDbContext<AudioTranscriptionDbContext>(options =>
 
 builder.Services.AddScoped<IAudioTranscriptionRepository, AudioTranscriptionRepository>();
 builder.Services.AddScoped<CloudinaryService>();
+builder.Services.AddSingleton<IConnection>(sp =>
+{
+    var factory = new ConnectionFactory
+    {
+        Uri = new Uri(sp.GetRequiredService<IConfiguration>()["RABBITMQ_URL"]
+            ?? throw new InvalidOperationException("RABBITMQ_URL must be set in the environment or .env file."))
+    };
+    return factory.CreateConnection();
+});
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
 builder.Services.AddScoped<IScribeService, ScribeService>();
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<NotImplementedExceptionHandler>();

@@ -6,6 +6,7 @@ public sealed class AudioTranscriptionDbContext(DbContextOptions<AudioTranscript
     : DbContext(options)
 {
     public DbSet<AudioFile> AudioFiles => Set<AudioFile>();
+    public DbSet<TranscriptionJob> TranscriptionJobs => Set<TranscriptionJob>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +33,18 @@ public sealed class AudioTranscriptionDbContext(DbContextOptions<AudioTranscript
             entity.Property(audioFile => audioFile.CreatedAt)
                 .HasColumnType("datetime2")
                 .HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
+        modelBuilder.Entity<TranscriptionJob>(entity =>
+        {
+            entity.ToTable("TranscriptionJobs");
+            entity.HasKey(j => j.Id);
+            entity.Property(j => j.Id).HasDefaultValueSql("NEWID()");
+            entity.Property(j => j.AudioRecordingId).IsRequired();
+            entity.Property(j => j.Status).HasMaxLength(20).IsRequired().HasDefaultValue("Pending");
+            entity.Property(j => j.Progress).HasDefaultValue((byte)0);
+            entity.Property(j => j.ErrorMessage).HasMaxLength(2000);
+            entity.Property(j => j.CreatedAt).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
         });
     }
 }

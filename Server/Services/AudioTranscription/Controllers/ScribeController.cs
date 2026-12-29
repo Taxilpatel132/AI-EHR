@@ -28,13 +28,13 @@ public sealed class ScribeController(IScribeService scribeService) : ControllerB
     }
 
     [HttpPost("finish")]
-    [ProducesResponseType(StatusCodes.Status501NotImplemented)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> FinishEncounter(
         [FromRoute] Guid encounterId,
         CancellationToken cancellationToken)
     {
         await scribeService.FinishEncounterAsync(encounterId, cancellationToken);
-        return StatusCode(StatusCodes.Status501NotImplemented);
+        return Ok();
     }
 
     [HttpGet("audio")]

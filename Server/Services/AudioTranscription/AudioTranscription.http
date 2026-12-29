@@ -16,7 +16,7 @@ Content-Type: application/json
   "durationSeconds": 1.25
 }
 
-### Finish encounter (not implemented)
+### Finish encounter and start transcription job
 POST {{baseUrl}}/api/scribe/encounters/{{encounterId}}/finish
 
 ### Get encounter audio (not implemented; returns 501)

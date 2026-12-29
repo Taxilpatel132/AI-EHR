@@ -1,9 +1,13 @@
 using AudioTranscription.Models;
 using AudioTranscription.Repositories;
+using AudioTranscription.Messages;
 
 namespace AudioTranscription.Services;
 
-public sealed class ScribeService(IAudioTranscriptionRepository repository, CloudinaryService cloudinaryService) : IScribeService
+public sealed class ScribeService(
+    IAudioTranscriptionRepository repository,
+    CloudinaryService cloudinaryService,
+    IRabbitMqPublisher rabbitMqPublisher) : IScribeService
 {
     public UploadSignatureResponse GetUploadSignature(Guid encounterId) =>
         cloudinaryService.GetUploadSignature(encounterId);
@@ -21,8 +25,16 @@ public sealed class ScribeService(IAudioTranscriptionRepository repository, Clou
             ConsentAt = DateTime.UtcNow
         }, cancellationToken);
 
-    public Task FinishEncounterAsync(Guid encounterId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task FinishEncounterAsync(Guid encounterId, CancellationToken cancellationToken)
+    {
+        var audioFile = await repository.GetAudioFileByEncounterIdAsync(encounterId, cancellationToken);
+        if (audioFile == null) throw new InvalidOperationException("Audio file not found for encounter.");
+
+        Guid jobId = await repository.SaveTranscriptionJobAsync(audioFile.Id, cancellationToken);
+
+        var message = new TranscriptionJobMessage(jobId, audioFile.Id, "transcription.queue");
+        await rabbitMqPublisher.PublishAsync(message, "transcription.queue", cancellationToken);
+    }
 
     public Task GetAudioAsync(Guid encounterId, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
