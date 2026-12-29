@@ -21,7 +21,7 @@ public class AINotesDbContext : DbContext
     public DbSet<SourceReference> SourceReferences { get; set; }
 
     public DbSet<PendingChartEntry> PendingChartEntries { get; set; }
-
+    public DbSet<NoteSection> NoteSections { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,10 +70,7 @@ public class AINotesDbContext : DbContext
         {
             entity.ToTable("ClinicalNotes", table =>
             {
-                table.HasCheckConstraint(
-                    "CK_ClinicalNotes_NoteContent_JSON",
-                    "[NoteContent] IS NULL OR ISJSON([NoteContent]) = 1");
-
+                
                 table.HasCheckConstraint(
                     "CK_ClinicalNotes_NoteStatus",
                     "[NoteStatus] IN ('Draft', 'InReview', 'Signed')");
@@ -111,8 +108,35 @@ public class AINotesDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+            modelBuilder.Entity<NoteSection>(entity =>
+        {
+            entity.ToTable("NoteSections", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_NoteSections_DisplayOrder",
+                    "[DisplayOrder] >= 1");
+            });
 
+            entity.HasKey(s => s.SectionId);
 
+            entity.Property(s => s.SectionName)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(s => s.SectionContent)
+                .HasColumnType("nvarchar(max)");
+
+            entity.Property(s => s.DisplayOrder)
+                .IsRequired();
+
+            entity.HasIndex(s => new { s.NoteId, s.SectionName })
+                .IsUnique();
+
+            entity.HasOne(s => s.ClinicalNote)
+                .WithMany(n => n.Sections)   
+                .HasForeignKey(s => s.NoteId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.Entity<NoteVersion>(entity =>
         {
             entity.ToTable("NoteVersions", table =>

@@ -15,23 +15,29 @@ public class NoteGenerationService : INoteGenerationService
     }
 
     public async Task<ClinicalNote?> GetOrGenerateNoteAsync(
-        string encounterId)
+    string encounterId)
+{
+    // Validate the encounter ID.
+    if (string.IsNullOrWhiteSpace(encounterId))
     {
-        // Check whether a clinical note already exists.
-        var existingNote =
-            await _clinicalNoteRepository
-                .GetByEncounterIdAsync(encounterId);
-
-        // If it exists, return the existing note.
-        if (existingNote != null)
-        {
-            return existingNote;
-        }
-
-        // Transcript retrieval and AI note generation
-        // will be implemented in the next stages.
-
-        throw new NotImplementedException(
-            "Note generation has not been implemented yet.");
+        throw new ArgumentException(
+            "Encounter ID cannot be empty.",
+            nameof(encounterId));
     }
+
+    // Check whether a clinical note already exists.
+    var existingNote =
+        await _clinicalNoteRepository
+            .GetByEncounterIdAsync(encounterId);
+
+    // If it exists, return the existing note.
+    if (existingNote != null)
+    {
+        return existingNote;
+    }
+
+    // Note generation will be implemented later.
+    throw new NotImplementedException(
+        "Note generation has not been implemented yet.");
+}
 }

@@ -6,7 +6,6 @@ using AINotes.Interfaces;
 using AINotes.Repositories;
 using AINotes.Services;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -21,9 +20,11 @@ builder.Services.AddScoped<INoteTemplateRepository, NoteTemplateRepository>();
 builder.Services.AddScoped<INoteVersionRepository, NoteVersionRepository>();
 builder.Services.AddScoped< ISourceReferenceRepository,SourceReferenceRepository>();
 builder.Services.AddScoped<IPendingChartEntryRepository,PendingChartEntryRepository>();
+builder.Services.AddScoped<INoteSectionRepository,NoteSectionRepository>();
 
+//Register Services
 builder.Services.AddScoped<INoteGenerationService, NoteGenerationService>();
-
+builder.Services.AddScoped<IClinicalNoteService, ClinicalNoteService>();
 
 
 

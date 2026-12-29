@@ -11,8 +11,6 @@ public class ClinicalNoteResponseDto
 
     public Guid TemplateId { get; set; }
 
-    public string? NoteContent { get; set; }
-
     public string NoteStatus { get; set; } = string.Empty;
 
     public string? ReviewedBy { get; set; }
@@ -27,8 +25,12 @@ public class ClinicalNoteResponseDto
 
     public string? SignedBy { get; set; }
 
+    public List<NoteSectionResponseDto> Sections { get; set; }
+        = new();
+
     public List<SourceReferenceResponseDto> SourceReferences { get; set; }
         = new();
+
     public List<PendingChartEntryResponseDto> PendingChartEntries { get; set; }
-    = new();
+        = new();
 }

@@ -11,8 +11,6 @@ public class ClinicalNote
 
     public Guid TemplateId { get; set; }
 
-    public string? NoteContent { get; set; }
-
     public string NoteStatus { get; set; } = "Draft";
 
     public string? ReviewedBy { get; set; }
@@ -32,6 +30,8 @@ public class ClinicalNote
     // Navigation properties
     public NoteTemplate? Template { get; set; }
 
+    public ICollection<NoteSection> Sections { get; set; }
+    = new List<NoteSection>();
     public ICollection<NoteVersion> Versions { get; set; }
         = new List<NoteVersion>();
 
