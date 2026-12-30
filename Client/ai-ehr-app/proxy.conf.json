@@ -1,0 +1,7 @@
+{
+  "/api/documents/**": {
+    "target": "https://localhost:5082",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

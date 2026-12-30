@@ -1,0 +1,378 @@
+<main class="documents-page">
+
+  <header class="page-heading">
+
+    <h1>Upload Document</h1>
+
+    <p>
+      Upload patient documents for intelligent
+      capture and extraction.
+    </p>
+
+  </header>
+
+  <div class="development-notice">
+    Development mode — use synthetic documents only.
+  </div>
+
+  <section class="upload-card">
+
+    <h2>Document Information</h2>
+
+    <p class="section-description">
+      Select a document and provide the available
+      patient information.
+    </p>
+
+    <form (ngSubmit)="upload()">
+
+      <fieldset [disabled]="isUploading()">
+
+        <div class="form-grid">
+
+          <!-- Source -->
+
+          <div class="form-group">
+
+            <label for="source">
+              Upload Source
+            </label>
+
+            <input
+              id="source"
+              type="text"
+              value="Staff Upload"
+              readonly
+            />
+
+          </div>
+
+          <!-- Document type -->
+
+          <div class="form-group">
+
+            <label for="documentType">
+              Document Type
+            </label>
+
+            <select
+              id="documentType"
+              name="requestedType"
+              [(ngModel)]="requestedType"
+            >
+
+              <option value="">
+                Auto-detect
+              </option>
+
+              @for (
+                type of documentTypes;
+                track type.value
+              ) {
+
+                <option [value]="type.value">
+                  {{ type.label }}
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+          <!-- Patient ID -->
+
+          <div class="form-group">
+
+            <label for="patientId">
+              Patient ID (Optional)
+            </label>
+
+            <input
+              id="patientId"
+              type="text"
+              name="requestedPatientId"
+              [(ngModel)]="requestedPatientId"
+              maxlength="100"
+              placeholder="P-TEST-001"
+            />
+
+          </div>
+
+          <!-- Appointment ID -->
+
+          <div class="form-group">
+
+            <label for="appointmentId">
+              Appointment ID (Optional)
+            </label>
+
+            <input
+              id="appointmentId"
+              type="text"
+              name="requestedAppointmentId"
+              [(ngModel)]="requestedAppointmentId"
+              maxlength="100"
+              placeholder="A-TEST-001"
+            />
+
+          </div>
+
+        </div>
+
+        <!-- File selection -->
+
+        <h2 class="upload-heading">
+          Select Document
+        </h2>
+
+        <input
+          #fileInput
+          type="file"
+          [accept]="allowedFileAccept"
+          (change)="onFileSelected($event)"
+          hidden
+        />
+
+        <!-- Drag and drop area -->
+
+        <div
+          class="drop-zone"
+          [class.dragging]="isDragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+
+          <svg
+            width="42"
+            height="42"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 16V4M7 9l5-5 5 5"
+            />
+            <path
+              d="M4 15v5h16v-5"
+            />
+          </svg>
+
+          <h3>
+            Drag and drop your document here
+          </h3>
+
+          <p>or select a file from your device</p>
+
+          <button
+            class="browse-button"
+            type="button"
+            (click)="fileInput.click()"
+          >
+            Browse Files
+          </button>
+
+          <small>
+            JPEG, PNG, HEIC or PDF · Maximum 20 MiB
+          </small>
+
+        </div>
+
+        <!-- Selected file details -->
+
+        @if (selectedFile(); as file) {
+
+          <div class="selected-file">
+
+            <div class="file-details">
+
+              <strong>{{ file.name }}</strong>
+
+              <span>
+                {{ formatFileSize(file.size) }}
+              </span>
+
+            </div>
+
+            <button
+              type="button"
+              class="remove-button"
+              (click)="removeFile()"
+            >
+              Remove
+            </button>
+
+          </div>
+
+        }
+
+      </fieldset>
+
+      <!-- Validation and API error -->
+
+      @if (errorMessage()) {
+
+        <div class="error-message" role="alert">
+
+          {{ errorMessage() }}
+
+        </div>
+
+      }
+
+      <!-- Progress bar -->
+
+      @if (isUploading()) {
+
+        <div class="progress-section">
+
+          <div class="progress-heading">
+
+            <span>Uploading document...</span>
+
+            @if (uploadProgress() !== null) {
+
+              <strong>
+                {{ uploadProgress() }}%
+              </strong>
+
+            }
+
+          </div>
+
+          <progress
+            aria-label="Document upload progress"
+            max="100"
+            [attr.value]="uploadProgress()"
+          ></progress>
+
+          @if (uploadProgress() === 100) {
+
+            <small>
+              Transfer complete.
+              Waiting for server confirmation...
+            </small>
+
+          }
+
+        </div>
+
+      }
+
+      <!-- Actions -->
+
+      <div class="form-actions">
+
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="isUploading()"
+          (click)="removeFile()"
+        >
+          Clear File
+        </button>
+
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="
+            !selectedFile() || isUploading()
+          "
+        >
+
+          @if (isUploading()) {
+            Uploading...
+          } @else {
+            Upload Document
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- Upload result -->
+
+  @if (uploadResult(); as result) {
+
+    <section
+      class="success-card"
+      aria-live="polite"
+    >
+
+      <h2>Document Uploaded Successfully</h2>
+
+      <p>
+        Your document has been received and
+        stored successfully.
+      </p>
+
+      <div class="result-grid">
+
+        <div>
+          <span>Document ID</span>
+          <strong>{{ result.documentId }}</strong>
+        </div>
+
+        <div>
+          <span>File Name</span>
+          <strong>{{ result.fileName }}</strong>
+        </div>
+
+        <div>
+          <span>File Size</span>
+          <strong>
+            {{ formatFileSize(result.fileSizeBytes) }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Content Type</span>
+          <strong>{{ result.contentType }}</strong>
+        </div>
+
+        <div>
+          <span>Requested Type</span>
+          <strong>
+            {{ result.requestedType ?? 'Auto-detect' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Detected Type</span>
+          <strong>{{ result.detectedType }}</strong>
+        </div>
+
+        <div>
+          <span>Status</span>
+
+          <strong class="status-badge">
+            {{ result.status }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Received At (UTC)</span>
+          <strong>{{ result.createdAtUtc }}</strong>
+        </div>
+
+      </div>
+
+      <p class="processing-note">
+        Document extraction and review will be
+        available in subsequent processing stages.
+      </p>
+
+    </section>
+
+  }
+
+</main>
