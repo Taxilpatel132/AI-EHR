@@ -1,5 +1,4 @@
-﻿
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using AI.EHR.Documents.Application.DTOs;
 using AI.EHR.Documents.Application.Interfaces;

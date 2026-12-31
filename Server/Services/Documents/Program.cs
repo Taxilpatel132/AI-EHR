@@ -5,7 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using AI.EHR.Documents.Infrastructure.Storage;
 using AI.EHR.Documents.Application.Services;
 using AI.EHR.Documents.Application.Validators;
+using AI.EHR.Documents.Infrastructure.Processing;
 using AI.EHR.Documents.Infrastructure.Processing.Imaging;
+using AI.EHR.Documents.Infrastructure.Processing.Pdf;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +59,16 @@ builder.Services.AddScoped<
 
 // Register document file validator
 builder.Services.AddScoped<DocumentFileValidator>();
+
+// Register individual document page loaders
+builder.Services.AddScoped<ImageDocumentPageLoader>();
+
+builder.Services.AddScoped<PdfDocumentPageLoader>();
+
+// Register unified document page loader
+builder.Services.AddScoped<
+    IDocumentPageLoader,
+    DocumentPageLoader>();
 
 var app = builder.Build();
 
