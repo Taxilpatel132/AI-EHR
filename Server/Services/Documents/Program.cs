@@ -5,8 +5,12 @@ using Microsoft.EntityFrameworkCore;
 using AI.EHR.Documents.Infrastructure.Storage;
 using AI.EHR.Documents.Application.Services;
 using AI.EHR.Documents.Application.Validators;
+using AI.EHR.Documents.Infrastructure.Processing.Imaging;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure native image processing resource limits.
+ImageProcessingResourceLimits.Configure();
 
 // Register controllers
 builder.Services.AddControllers();
