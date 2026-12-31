@@ -9,6 +9,12 @@ public class SourceReferenceValidator
     {
         var errors = new List<string>();
 
+        if (reference == null)
+        {
+            errors.Add("Source reference is required.");
+            return errors;
+        }
+
         if (string.IsNullOrWhiteSpace(reference.FactId))
         {
             errors.Add("Fact ID is required.");
@@ -17,6 +23,10 @@ public class SourceReferenceValidator
         if (string.IsNullOrWhiteSpace(reference.SectionName))
         {
             errors.Add("Section name is required.");
+        }
+        else if (reference.SectionName.Length > 100)
+        {
+            errors.Add("Section name cannot exceed 100 characters.");
         }
 
         if (string.IsNullOrWhiteSpace(reference.FactText))
@@ -31,7 +41,8 @@ public class SourceReferenceValidator
         }
 
         if (reference.Confidence.HasValue &&
-            (reference.Confidence < 0 || reference.Confidence > 1))
+            (reference.Confidence.Value < 0 ||
+             reference.Confidence.Value > 1))
         {
             errors.Add("Confidence must be between 0 and 1.");
         }
@@ -48,10 +59,18 @@ public class SourceReferenceValidator
             errors.Add("End time cannot be earlier than start time.");
         }
 
-        if (reference.SourceType == "Transcript" &&
-            string.IsNullOrWhiteSpace(reference.TranscriptSegmentId))
+        if (reference.SourceType == "Transcript")
         {
-            errors.Add("Transcript segment ID is required for transcript sources.");
+            if (string.IsNullOrWhiteSpace(reference.TranscriptSegmentId))
+            {
+                errors.Add(
+                    "Transcript segment ID is required for transcript sources.");
+            }
+
+            if (string.IsNullOrWhiteSpace(reference.Speaker))
+            {
+                errors.Add("Speaker is required for transcript sources.");
+            }
         }
 
         if (reference.SourceType == "Chart" &&

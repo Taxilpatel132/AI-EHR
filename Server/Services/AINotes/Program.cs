@@ -16,7 +16,6 @@ builder.Services.AddSwaggerGen();
 
 //Register repository
 builder.Services.AddScoped<IClinicalNoteRepository, ClinicalNoteRepository>();
-builder.Services.AddScoped<INoteTemplateRepository, NoteTemplateRepository>();
 builder.Services.AddScoped<INoteVersionRepository, NoteVersionRepository>();
 builder.Services.AddScoped< ISourceReferenceRepository,SourceReferenceRepository>();
 builder.Services.AddScoped<IPendingChartEntryRepository,PendingChartEntryRepository>();

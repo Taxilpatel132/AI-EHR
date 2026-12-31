@@ -10,6 +10,12 @@ public class ReviewChartEntryRequestValidator
     {
         var errors = new List<string>();
 
+        if (request == null)
+        {
+            errors.Add("Review request is required.");
+            return errors;
+        }
+
         // Validate ReviewStatus
         if (string.IsNullOrWhiteSpace(request.ReviewStatus))
         {
@@ -28,6 +34,11 @@ public class ReviewChartEntryRequestValidator
             try
             {
                 using var document = JsonDocument.Parse(request.EditedData);
+
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                {
+                    errors.Add("EditedData must be a JSON object.");
+                }
             }
             catch (JsonException)
             {

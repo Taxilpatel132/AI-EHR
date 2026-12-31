@@ -9,9 +9,11 @@ public class ClinicalNoteResponseDto
 
     public string PatientId { get; set; } = string.Empty;
 
-    public Guid TemplateId { get; set; }
-
     public string NoteStatus { get; set; } = string.Empty;
+
+    public int? LatestVersionNumber { get; set; }
+
+    public bool IsSigned { get; set; }
 
     public string? ReviewedBy { get; set; }
 

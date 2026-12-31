@@ -2,7 +2,6 @@
 using System.Text.Json;
 using AINotes.Interfaces;
 using AINotes.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace AINotes.Services;
 
@@ -11,6 +10,18 @@ public class ClinicalNoteService : IClinicalNoteService
     private readonly AINotesDbContext _context;
     private readonly IClinicalNoteRepository _clinicalNoteRepository;
     private readonly INoteSectionRepository _noteSectionRepository;
+
+    private static readonly string[] RequiredSections =
+    {
+        "Chief Complaint",
+        "HPI",
+        "ROS",
+        "Medications",
+        "Vitals",
+        "Physical Examination",
+        "Assessment",
+        "Plan"
+    };
 
     public ClinicalNoteService(
         AINotesDbContext context,
@@ -62,11 +73,40 @@ public class ClinicalNoteService : IClinicalNoteService
 
         using var document = JsonDocument.Parse(noteContent);
 
-        if (document.RootElement.ValueKind != JsonValueKind.Object ||
-            !document.RootElement.EnumerateObject().Any())
-        {
+        if (document.RootElement.ValueKind != JsonValueKind.Object)
             throw new ArgumentException(
-                "Note content must be a non-empty JSON object.");
+                "Note content must be a JSON object.");
+
+        var receivedSections =
+            new Dictionary<string, JsonElement>(
+                StringComparer.OrdinalIgnoreCase);
+
+        foreach (var property in document.RootElement.EnumerateObject())
+        {
+            if (!RequiredSections.Contains(
+                property.Name,
+                StringComparer.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException(
+                    $"Invalid section '{property.Name}'.");
+            }
+
+            if (!receivedSections.TryAdd(
+                property.Name,
+                property.Value))
+            {
+                throw new ArgumentException(
+                    $"Duplicate section '{property.Name}' is not allowed.");
+            }
+        }
+
+        foreach (var sectionName in RequiredSections)
+        {
+            if (!receivedSections.ContainsKey(sectionName))
+            {
+                throw new ArgumentException(
+                    $"Required section '{sectionName}' is missing.");
+            }
         }
 
         var clinicalNote =
@@ -83,25 +123,27 @@ public class ClinicalNoteService : IClinicalNoteService
 
         var sections = new List<NoteSection>();
 
-        int displayOrder = 1;
-
-        foreach (var property in
-                 document.RootElement.EnumerateObject())
+        // Always save sections in the predefined order.
+        for (int i = 0; i < RequiredSections.Length; i++)
         {
-            string? content = property.Value.ValueKind switch
+            string sectionName = RequiredSections[i];
+
+            var sectionValue = receivedSections[sectionName];
+
+            string? content = sectionValue.ValueKind switch
             {
-                JsonValueKind.String => property.Value.GetString(),
+                JsonValueKind.String => sectionValue.GetString(),
                 JsonValueKind.Null => null,
-                _ => property.Value.GetRawText()
+                _ => sectionValue.GetRawText()
             };
 
             sections.Add(new NoteSection
             {
                 SectionId = Guid.NewGuid(),
                 NoteId = clinicalNote.NoteId,
-                SectionName = property.Name,
+                SectionName = sectionName,
                 SectionContent = content,
-                DisplayOrder = displayOrder++
+                DisplayOrder = i + 1
             });
         }
 

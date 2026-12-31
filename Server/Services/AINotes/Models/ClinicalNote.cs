@@ -9,8 +9,6 @@ public class ClinicalNote
 
     public string PatientId { get; set; } = string.Empty;
 
-    public Guid TemplateId { get; set; }
-
     public string NoteStatus { get; set; } = "Draft";
 
     public string? ReviewedBy { get; set; }
@@ -28,10 +26,9 @@ public class ClinicalNote
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     // Navigation properties
-    public NoteTemplate? Template { get; set; }
-
     public ICollection<NoteSection> Sections { get; set; }
-    = new List<NoteSection>();
+        = new List<NoteSection>();
+
     public ICollection<NoteVersion> Versions { get; set; }
         = new List<NoteVersion>();
 

@@ -12,8 +12,6 @@ public class AINotesDbContext : DbContext
     }
 
     // Database tables
-    public DbSet<NoteTemplate> NoteTemplates { get; set; }
-
     public DbSet<ClinicalNote> ClinicalNotes { get; set; }
 
     public DbSet<NoteVersion> NoteVersions { get; set; }
@@ -21,56 +19,17 @@ public class AINotesDbContext : DbContext
     public DbSet<SourceReference> SourceReferences { get; set; }
 
     public DbSet<PendingChartEntry> PendingChartEntries { get; set; }
+
     public DbSet<NoteSection> NoteSections { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-
-    
-        modelBuilder.Entity<NoteTemplate>(entity =>
-        {
-            entity.ToTable("NoteTemplates", table =>
-            {
-                table.HasCheckConstraint(
-                    "CK_NoteTemplates_TemplateSchema_JSON",
-                    "ISJSON([TemplateSchema]) = 1");
-
-                table.HasCheckConstraint(
-                    "CK_NoteTemplates_TemplateMapping_JSON",
-                    "ISJSON([TemplateMapping]) = 1");
-            });
-
-            entity.HasKey(e => e.TemplateId);
-
-            entity.HasIndex(e => new
-            {
-                e.TemplateName,
-                e.TemplateVersion
-            }).IsUnique();
-
-            entity.Property(e => e.TemplateName)
-                .HasMaxLength(150)
-                .IsRequired();
-
-            entity.Property(e => e.TemplateDescription)
-                .HasMaxLength(500);
-
-            entity.Property(e => e.TemplateSchema)
-                .IsRequired();
-
-            entity.Property(e => e.TemplateMapping)
-                .IsRequired();
-        });
-
-
- 
         modelBuilder.Entity<ClinicalNote>(entity =>
         {
             entity.ToTable("ClinicalNotes", table =>
             {
-                
                 table.HasCheckConstraint(
                     "CK_ClinicalNotes_NoteStatus",
                     "[NoteStatus] IN ('Draft', 'InReview', 'Signed')");
@@ -101,14 +60,9 @@ public class AINotesDbContext : DbContext
 
             entity.Property(e => e.RowVersion)
                 .IsRowVersion();
-
-            entity.HasOne(e => e.Template)
-                .WithMany()
-                .HasForeignKey(e => e.TemplateId)
-                .OnDelete(DeleteBehavior.Restrict);
         });
 
-            modelBuilder.Entity<NoteSection>(entity =>
+        modelBuilder.Entity<NoteSection>(entity =>
         {
             entity.ToTable("NoteSections", table =>
             {
@@ -133,10 +87,11 @@ public class AINotesDbContext : DbContext
                 .IsUnique();
 
             entity.HasOne(s => s.ClinicalNote)
-                .WithMany(n => n.Sections)   
+                .WithMany(n => n.Sections)
                 .HasForeignKey(s => s.NoteId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
         modelBuilder.Entity<NoteVersion>(entity =>
         {
             entity.ToTable("NoteVersions", table =>
@@ -166,13 +121,11 @@ public class AINotesDbContext : DbContext
                 .HasForeignKey(e => e.NoteId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Only one signed version per note
             entity.HasIndex(e => e.NoteId)
                 .HasFilter("[IsSignedVersion] = 1")
                 .IsUnique()
                 .HasDatabaseName("UX_NoteVersions_OneSignedVersion");
         });
-
 
         modelBuilder.Entity<SourceReference>(entity =>
         {
@@ -224,8 +177,6 @@ public class AINotesDbContext : DbContext
                 .HasForeignKey(e => e.VersionId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
-
-
 
         modelBuilder.Entity<PendingChartEntry>(entity =>
         {

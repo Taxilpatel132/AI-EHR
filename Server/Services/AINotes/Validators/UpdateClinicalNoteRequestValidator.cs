@@ -6,11 +6,28 @@ namespace AINotes.Validators;
 
 public class UpdateClinicalNoteRequestValidator
 {
+    private static readonly string[] RequiredSections =
+    {
+        "Chief Complaint",
+        "HPI",
+        "ROS",
+        "Medications",
+        "Vitals",
+        "Physical Examination",
+        "Assessment",
+        "Plan"
+    };
+
     public List<string> Validate(UpdateClinicalNoteRequestDto request)
     {
         var errors = new List<string>();
 
-        // Validate NoteContent
+        if (request == null)
+        {
+            errors.Add("Update note request is required.");
+            return errors;
+        }
+
         if (string.IsNullOrWhiteSpace(request.NoteContent))
         {
             errors.Add("Note content is required.");
@@ -25,43 +42,35 @@ public class UpdateClinicalNoteRequestValidator
                 {
                     errors.Add("Note content must be a JSON object.");
                 }
-                else if (!document.RootElement.EnumerateObject().Any())
-                {
-                    errors.Add("Note content must contain at least one section.");
-                }
                 else
                 {
-                    var sectionNames = new HashSet<string>(
+                    var receivedSections = new HashSet<string>(
                         StringComparer.OrdinalIgnoreCase);
 
                     foreach (var property in document.RootElement.EnumerateObject())
                     {
-                        if (string.IsNullOrWhiteSpace(property.Name))
-                        {
-                            errors.Add("Section name cannot be empty.");
-                        }
-                        else if (property.Name.Length > 150)
+                        if (!receivedSections.Add(property.Name))
                         {
                             errors.Add(
-                                $"Section name '{property.Name}' cannot exceed 150 characters.");
+                                $"Duplicate section '{property.Name}' is not allowed.");
+                            continue;
                         }
 
-                        if (!sectionNames.Add(property.Name))
+                        if (!RequiredSections.Contains(
+                            property.Name,
+                            StringComparer.OrdinalIgnoreCase))
                         {
                             errors.Add(
-                                $"Duplicate section name '{property.Name}' is not allowed.");
+                                $"Invalid section '{property.Name}'.");
                         }
+                    }
 
-                        if (property.Value.ValueKind != JsonValueKind.String &&
-                            property.Value.ValueKind != JsonValueKind.Null &&
-                            property.Value.ValueKind != JsonValueKind.Object &&
-                            property.Value.ValueKind != JsonValueKind.Array &&
-                            property.Value.ValueKind != JsonValueKind.Number &&
-                            property.Value.ValueKind != JsonValueKind.True &&
-                            property.Value.ValueKind != JsonValueKind.False)
+                    foreach (var section in RequiredSections)
+                    {
+                        if (!receivedSections.Contains(section))
                         {
                             errors.Add(
-                                $"Section '{property.Name}' contains an invalid value.");
+                                $"Required section '{section}' is missing.");
                         }
                     }
                 }
@@ -72,7 +81,6 @@ public class UpdateClinicalNoteRequestValidator
             }
         }
 
-        // Validate ChangeReason
         if (request.ChangeReason?.Length > 500)
         {
             errors.Add("Change reason cannot exceed 500 characters.");
