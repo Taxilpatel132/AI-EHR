@@ -11,7 +11,7 @@ using AI.EHR.Documents.Infrastructure.Processing.Pdf;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure native image processing resource limits.
+// Configure native image processing resource limits
 ImageProcessingResourceLimits.Configure();
 
 // Register controllers
@@ -37,7 +37,7 @@ builder.Services.AddDbContext<DocumentsDbContext>(
         options.UseSqlServer(connectionString);
     });
 
-// Register Document Repository
+// Register document repository
 builder.Services.AddScoped<
     IDocumentRepository,
     DocumentRepository>();
@@ -69,6 +69,11 @@ builder.Services.AddScoped<PdfDocumentPageLoader>();
 builder.Services.AddScoped<
     IDocumentPageLoader,
     DocumentPageLoader>();
+
+// Register digital PDF text extraction service
+builder.Services.AddScoped<
+    IPdfTextExtractor,
+    PdfTextExtractor>();
 
 var app = builder.Build();
 
