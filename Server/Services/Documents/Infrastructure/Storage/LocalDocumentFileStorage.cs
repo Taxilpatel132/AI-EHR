@@ -93,10 +93,26 @@ public sealed class LocalDocumentFileStorage
     }
 
     public Task DeleteAsync(
-        string storageKey,
-        CancellationToken cancellationToken = default)
+    string storageKey,
+    CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+
+        var filePath =
+            GetValidatedFilePath(storageKey);
+
+        File.Delete(filePath);
+
+        return Task.CompletedTask;
+    }
+    private string GetValidatedFilePath(string storageKey)
+    {
+        if (string.IsNullOrWhiteSpace(storageKey))
+        {
+            throw new ArgumentException(
+                "Storage key is required.",
+                nameof(storageKey));
+        }
 
         var extension =
             Path.GetExtension(storageKey).ToLowerInvariant();
@@ -105,7 +121,9 @@ public sealed class LocalDocumentFileStorage
             Path.GetFileNameWithoutExtension(storageKey);
 
         if (storageKey != Path.GetFileName(storageKey) ||
+
             !Guid.TryParseExact(fileName, "N", out _) ||
+
             extension is not
                 (".jpg" or ".jpeg" or ".png" or ".heic" or ".pdf"))
         {
@@ -114,11 +132,26 @@ public sealed class LocalDocumentFileStorage
                 nameof(storageKey));
         }
 
+        return Path.Combine(_rootPath, storageKey);
+    }
+    public Task<Stream> OpenReadAsync(
+    string storageKey,
+    CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var filePath =
-            Path.Combine(_rootPath, storageKey);
+            GetValidatedFilePath(storageKey);
 
-        File.Delete(filePath);
+        Stream fileStream = new FileStream(
+            filePath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.Read,
+            bufferSize: 81920,
+            options: FileOptions.Asynchronous |
+                     FileOptions.SequentialScan);
 
-        return Task.CompletedTask;
+        return Task.FromResult(fileStream);
     }
 }
