@@ -8,10 +8,11 @@ using AI.EHR.Documents.Application.Validators;
 using AI.EHR.Documents.Infrastructure.Processing;
 using AI.EHR.Documents.Infrastructure.Processing.Imaging;
 using AI.EHR.Documents.Infrastructure.Processing.Pdf;
+using AI.EHR.Documents.Infrastructure.Processing.Quality;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure native image processing resource limits
+// Configure native image processing resource limits.
 ImageProcessingResourceLimits.Configure();
 
 // Register controllers
@@ -37,7 +38,7 @@ builder.Services.AddDbContext<DocumentsDbContext>(
         options.UseSqlServer(connectionString);
     });
 
-// Register document repository
+// Register Document Repository
 builder.Services.AddScoped<
     IDocumentRepository,
     DocumentRepository>();
@@ -74,6 +75,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IPdfTextExtractor,
     PdfTextExtractor>();
+
+// Register document quality analysis service
+builder.Services.AddScoped<
+    IDocumentQualityAnalyzer,
+    DocumentQualityAnalyzer>();
 
 var app = builder.Build();
 
