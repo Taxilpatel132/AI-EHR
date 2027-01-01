@@ -81,6 +81,22 @@ builder.Services.AddScoped<
     IDocumentQualityAnalyzer,
     DocumentQualityAnalyzer>();
 
+// Configure and validate document quality thresholds
+builder.Services
+    .AddOptions<DocumentQualityThresholds>()
+    .Bind(
+        builder.Configuration.GetSection(
+            DocumentQualityThresholds.SectionName))
+    .Validate(
+        thresholds => thresholds.IsValid(),
+        "Invalid document quality thresholds.")
+    .ValidateOnStart();
+
+// Register document quality assessment service
+builder.Services.AddScoped<
+    IDocumentQualityAssessor,
+    DocumentQualityAssessor>();
+
 var app = builder.Build();
 
 // Enable OpenAPI in development
