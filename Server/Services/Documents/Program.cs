@@ -1,3 +1,4 @@
+
 using AI.EHR.Documents.Application.Interfaces;
 using AI.EHR.Documents.Infrastructure.Persistence;
 using AI.EHR.Documents.Infrastructure.Persistence.Repositories;
@@ -81,7 +82,7 @@ builder.Services.AddScoped<
     IDocumentQualityAnalyzer,
     DocumentQualityAnalyzer>();
 
-// Configure and validate document quality thresholds
+// Configure document quality assessment thresholds
 builder.Services
     .AddOptions<DocumentQualityThresholds>()
     .Bind(
@@ -96,6 +97,21 @@ builder.Services
 builder.Services.AddScoped<
     IDocumentQualityAssessor,
     DocumentQualityAssessor>();
+
+// Register image preprocessing service
+builder.Services.AddScoped<
+    IImagePreprocessor,
+    ImagePreprocessor>();
+
+// Register automatic preprocessing selector
+builder.Services.AddScoped<
+    IImagePreprocessingSelector,
+    ImagePreprocessingSelector>();
+
+// Register integrated document preprocessing pipeline
+builder.Services.AddScoped<
+    IDocumentPreprocessingPipeline,
+    DocumentPreprocessingPipeline>();
 
 var app = builder.Build();
 
