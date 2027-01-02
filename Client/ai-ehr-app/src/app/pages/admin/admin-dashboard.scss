@@ -1,0 +1,153 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stat {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.stat .num {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.stat.pending .num { color: #b45309; }
+.stat.confirmed .num { color: #065f46; }
+.stat.completed .num { color: #1e40af; }
+.stat.cancelled .num { color: #b91c1c; }
+
+.stat .lbl {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+input,
+select {
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
+}
+
+th {
+  color: #0f766e;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1px solid #d1d5db;
+  background: #f3f4f6;
+  white-space: nowrap;
+}
+
+.badge[data-status='Pending'] { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+.badge[data-status='Confirmed'] { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.badge[data-status='Completed'] { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+.badge[data-status='Cancelled'], .badge[data-status='Rejected'] { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+.actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+.actions button,
+.reschedule-row button {
+  padding: 0.25rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.actions .ok, .reschedule-row .ok { background: #0f766e; color: #fff; border-color: #0f766e; }
+.actions .warn { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+.actions .info { background: #2563eb; color: #fff; border-color: #2563eb; }
+.actions .danger, .reschedule-row .danger { color: #b91c1c; border-color: #fca5a5; }
+.actions .ghost2, .reschedule-row .ghost2 { color: #374151; }
+
+.reschedule-row td {
+  background: #f0fdfa;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+button.ghost {
+  padding: 0.5rem 1rem;
+  background: #0f766e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.muted { color: #6b7280; }
+.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+}

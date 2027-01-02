@@ -1,69 +1,41 @@
-using AI.EHR.Documents.Application.Interfaces;
-using AI.EHR.Documents.Infrastructure.Persistence;
-using AI.EHR.Documents.Infrastructure.Persistence.Repositories;
-using Microsoft.EntityFrameworkCore;
-using AI.EHR.Documents.Infrastructure.Storage;
-using AI.EHR.Documents.Application.Services;
-using AI.EHR.Documents.Application.Validators;
-
 var builder = WebApplication.CreateBuilder(args);
 
-// Register controllers
-builder.Services.AddControllers();
-
-// Register OpenAPI
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-
-// Register SQL Server DbContext
-builder.Services.AddDbContext<DocumentsDbContext>(
-    options =>
-    {
-        var connectionString =
-            builder.Configuration.GetConnectionString(
-                "DocumentsDb");
-
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException(
-                "DocumentsDb connection string is missing.");
-        }
-
-        options.UseSqlServer(connectionString);
-    });
-
-// Register Document Repository
-builder.Services.AddScoped<
-    IDocumentRepository,
-    DocumentRepository>();
-
-// Configure document storage options
-builder.Services.Configure<DocumentStorageOptions>(
-    builder.Configuration.GetSection(
-        DocumentStorageOptions.SectionName));
-
-// Register local document storage service
-builder.Services.AddScoped<
-    IDocumentFileStorage,
-    LocalDocumentFileStorage>();
-
-// Register document upload application service
-builder.Services.AddScoped<
-    IDocumentUploadService,
-    DocumentUploadService>();
-
-// Register document file validator
-builder.Services.AddScoped<DocumentFileValidator>();
 
 var app = builder.Build();
 
-// Enable OpenAPI in development
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-// Configure controller routes
-app.MapControllers();
+app.UseHttpsRedirection();
 
-// Start web server
+var summaries = new[]
+{
+    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+};
+
+app.MapGet("/weatherforecast", () =>
+{
+    var forecast =  Enumerable.Range(1, 5).Select(index =>
+        new WeatherForecast
+        (
+            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Random.Shared.Next(-20, 55),
+            summaries[Random.Shared.Next(summaries.Length)]
+        ))
+        .ToArray();
+    return forecast;
+})
+.WithName("GetWeatherForecast");
+
 app.Run();
+
+record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+{
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}

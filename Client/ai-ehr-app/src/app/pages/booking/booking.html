@@ -1,0 +1,71 @@
+<div class="page">
+  <h1>Book an Appointment</h1>
+  <p class="muted">Booking as {{ demoPatient.name() }} ({{ demoPatient.code() }})</p>
+
+  <section class="card">
+    <h2>1. Choose doctor &amp; date</h2>
+    <div class="doctor-list">
+      @for (d of doctors(); track d.doctorId) {
+        <button
+          class="doctor-card"
+          [class.selected]="doctorId === d.doctorId"
+          (click)="doctorId = d.doctorId; loadSlots()">
+          <strong>{{ d.doctorName }}</strong>
+          <span>{{ d.specialization }}</span>
+          @if (d.email) { <small>{{ d.email }}</small> }
+          @if (d.phoneNumber) { <small>{{ d.phoneNumber }}</small> }
+        </button>
+      }
+    </div>
+
+    <label class="date-label">
+      Appointment date
+      <input type="date" [(ngModel)]="date" (ngModelChange)="loadSlots()" [min]="date" />
+    </label>
+  </section>
+
+  @if (loadingSlots()) {
+    <p class="muted">Loading slots…</p>
+  }
+
+  @if (slotsResponse(); as res) {
+    <section class="card">
+      <h2>2. Pick a slot — {{ res.doctorName }} ({{ res.doctorSpecialization }}), {{ res.date }} ({{ res.dayOfWeek }})</h2>
+      <div class="slots">
+        @for (s of res.slots; track s.startTime) {
+          <button
+            class="slot"
+            [class.selected]="selectedSlot()?.startTime === s.startTime"
+            [class.booked]="!s.isAvailable"
+            [disabled]="!s.isAvailable"
+            (click)="selectSlot(s)">
+            {{ s.startTime }} – {{ s.endTime }}
+          </button>
+        }
+        @if (res.slots.length === 0) {
+          <p class="muted">No availability configured for this day. Try another date.</p>
+        }
+      </div>
+    </section>
+  }
+
+  @if (selectedSlot(); as slot) {
+    <section class="card">
+      <h2>3. Confirm booking — {{ slot.startTime }} to {{ slot.endTime }}</h2>
+      <label class="wide">
+        Reason for appointment
+        <textarea [(ngModel)]="reasonForVisit" rows="2" placeholder="e.g. Fever and cold"></textarea>
+      </label>
+      <button class="primary" (click)="confirmBooking()" [disabled]="booking()">
+        {{ booking() ? 'Booking…' : 'Confirm Appointment' }}
+      </button>
+    </section>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (confirmation()) {
+    <p class="success">{{ confirmation() }}</p>
+  }
+</div>

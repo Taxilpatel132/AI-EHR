@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Services/">
+    <Project Path="Services/AINotes/AINotes.csproj" />
+    <Project Path="Services/Appointments/Appointments.csproj" />
+    <Project Path="Services/AudioTranscription/AudioTranscription.csproj" />
+    <Project Path="Services/Documents/Documents.csproj" />
+    <Project Path="Services/Intake/Intake.csproj" />
+  </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Common/Common.csproj" />
+    <Project Path="Shared/Contracts/Contracts.csproj" />
+  </Folder>
+</Solution>
