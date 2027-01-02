@@ -1,0 +1,88 @@
+<div class="page">
+  <h1>Admin Dashboard</h1>
+
+  <!-- Stats cards -->
+  <div class="stats">
+    <div class="stat"><span class="num">{{ stats()?.totalDoctors ?? '–' }}</span><span class="lbl">Doctors</span></div>
+    <div class="stat"><span class="num">{{ stats()?.totalAppointments ?? '–' }}</span><span class="lbl">Total Appointments</span></div>
+    <div class="stat pending"><span class="num">{{ stats()?.pending ?? '–' }}</span><span class="lbl">Pending</span></div>
+    <div class="stat confirmed"><span class="num">{{ stats()?.confirmed ?? '–' }}</span><span class="lbl">Confirmed</span></div>
+    <div class="stat completed"><span class="num">{{ stats()?.completed ?? '–' }}</span><span class="lbl">Completed</span></div>
+    <div class="stat cancelled"><span class="num">{{ stats()?.cancelled ?? '–' }}</span><span class="lbl">Cancelled/Rejected</span></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card filters">
+    <label>Date<input type="date" [(ngModel)]="filterDate" (change)="loadAppointments()" /></label>
+    <label>Doctor
+      <select [(ngModel)]="filterDoctorId" (ngModelChange)="loadAppointments()">
+        <option [ngValue]="null">All doctors</option>
+        @for (d of doctors(); track d.doctorId) {
+          <option [ngValue]="d.doctorId">{{ d.doctorName }}</option>
+        }
+      </select>
+    </label>
+    <label>Status
+      <select [(ngModel)]="filterStatus" (ngModelChange)="loadAppointments()">
+        <option value="">All</option>
+        <option>Pending</option>
+        <option>Confirmed</option>
+        <option>Completed</option>
+        <option>Cancelled</option>
+        <option>Rejected</option>
+      </select>
+    </label>
+    <button class="ghost" (click)="loadAll()">Refresh</button>
+  </div>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (actionError()) { <p class="error">{{ actionError() }}</p> }
+  @if (loading()) { <p class="muted">Loading…</p> }
+
+  <!-- Appointments table -->
+  <div class="card table-card">
+    <h2>Appointments</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Patient</th><th>Phone</th><th>Doctor</th>
+          <th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of appointments(); track a.appointmentId) {
+          <tr>
+            <td>{{ a.appointmentId }}</td>
+            <td>{{ a.patientName }}</td>
+            <td>{{ a.patientPhone }}</td>
+            <td>{{ a.doctorName }}<br /><small>{{ a.doctorSpecialization }}</small></td>
+            <td>{{ a.appointmentDate | date:'mediumDate' }}</td>
+            <td>{{ a.startTime }} – {{ a.endTime }}</td>
+            <td>{{ a.reasonForVisit }}</td>
+            <td><span class="badge" [attr.data-status]="a.status">{{ a.status }}</span></td>
+            <td class="actions">
+              @if (canApprove(a)) { <button class="ok" (click)="act(a.appointmentId,'approve')">Approve</button> }
+              @if (canReject(a)) { <button class="warn" (click)="act(a.appointmentId,'reject')">Reject</button> }
+              @if (canComplete(a)) { <button class="info" (click)="act(a.appointmentId,'complete')">Complete</button> }
+              @if (canReschedule(a)) { <button class="ghost2" (click)="startReschedule(a)">Reschedule</button> }
+              @if (canCancel(a)) { <button class="danger" (click)="act(a.appointmentId,'cancel')">Cancel</button> }
+            </td>
+          </tr>
+          @if (reschedulingId === a.appointmentId) {
+            <tr class="reschedule-row">
+              <td colspan="9">
+                Reschedule to:
+                <input type="date" [(ngModel)]="rescheduleDate" />
+                <input type="time" [(ngModel)]="rescheduleTime" />
+                <button class="ok" (click)="submitReschedule()">Save</button>
+                <button class="ghost2" (click)="reschedulingId = null">Close</button>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr><td colspan="9" class="muted">No appointments found.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
